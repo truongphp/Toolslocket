@@ -528,10 +528,20 @@ class zLocket:
                         f"{prefix} {xColor.RED}[!] Server connection timeout")
                 if status_code==429:
                     return "too_many_requests"
+                if status_code==403:
+                    self._appcheck_hint_()
             # self._print(f"{prefix} {xColor.RED}[!] Network error: {str(e)[:50]}...")
             return None
+    def _appcheck_hint_(self):
+        now=time.time()
+        if now - getattr(self, "_last_403_hint", 0) < 30:
+            return
+        self._last_403_hint=now
+        self._print(
+            f"{xColor.RED}[!] {xColor.YELLOW}HTTP 403: token AppCheck không hợp lệ hoặc đã hết hạn. Cập nhật lại file appcheck.txt")
+
     def setup(self):
-        self._zlocket_panel_()
+        return self._zlocket_panel_()
     def _input_(self, prompt_text="", section="config"):
         print(
             f"{xColor.CYAN}┌──({xColor.NEON_GREEN}root@thanhdieu{xColor.CYAN})-[{xColor.PURPLE}{section}{xColor.CYAN}]")
